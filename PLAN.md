@@ -58,7 +58,7 @@ original game: its name, look and cards are its own.
 - **Phone features:** the Screen Wake Lock API keeps the screen on during a turn, the Vibration
   API buzzes at the end, and the Web Audio API makes beeps (no sound files).
 - **PWA:** a manifest and a service worker (`vite-plugin-pwa`) make it installable and usable offline.
-- **Deck:** a typed data file with about 300 cards, each with text, category and difficulty (1–3).
+- **Deck:** a typed data file with 500+ cards, each with text, category and difficulty (1–3).
   Categories: Zgodovina in kultura, Šport, Glasba, Film in TV, Kraji in znamenitosti,
   Hrana in pijača, Liki in pravljice, Svet (world-famous people and things).
 - **Quality:** Vitest unit tests for the engine and deck, ESLint, `tsc` type checking,
@@ -67,15 +67,15 @@ original game: its name, look and cards are its own.
 
 ## Milestones
 
-| # | Milestone | Contents |
-|---|---|---|
-| M0 | Scaffold | Vite + React + TS, lint, tests, CI, this plan |
-| M1 | Game engine | Reducer, rules, scoring, carry-over time, unit tests |
-| M2 | Playable game | All screens, full 3-round game on one phone |
-| M3 | Slovenian deck | ~300 cards with categories and difficulty; filters in setup |
-| M4 | Own cards | Private per-player card entry, mixed into the deck |
-| M5 | Polish | Save and resume, wake lock, sounds, vibration, PWA install, offline |
-| M6 | Publish | GitHub Pages deployment |
+| # | Milestone | Contents | Status |
+|---|---|---|---|
+| M0 | Scaffold | Vite + React + TS, lint, tests, CI, this plan | ✅ Done |
+| M1 | Game engine | Reducer, rules, scoring, carry-over time, unit tests | ✅ Done |
+| M2 | Playable game | All screens, full 3-round game on one phone | ✅ Done |
+| M3 | Slovenian deck | 523 cards in 9 categories with difficulty; filters in setup | ✅ Done |
+| M4 | Own cards | Private per-player card entry, mixed into the deck | ✅ Done |
+| M5 | Polish | Save and resume, wake lock, sounds, vibration, PWA install, offline | ✅ Done |
+| M6 | Publish | GitHub Pages deployment | ⏳ Workflow ready; needs the repo public and Pages turned on |
 
 ## Later ideas (not in the first version)
 
