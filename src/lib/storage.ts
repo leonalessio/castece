@@ -1,9 +1,11 @@
+import { emptyEdits, sanitizeEdits, type CardEdits } from '../game/cardEdits'
 import type { GameState } from '../game/types'
 import { defaultSetup, type SetupConfig } from '../setup'
 
 const GAME_KEY = 'castece.game.v1'
 const SETUP_KEY = 'castece.setup.v1'
 const PREFS_KEY = 'castece.prefs.v1'
+const CARDS_KEY = 'castece.cards.v1'
 
 export interface Prefs {
   sound: boolean
@@ -46,7 +48,12 @@ export function loadSetup(): SetupConfig {
   const data = read(SETUP_KEY)
   const defaults = defaultSetup()
   if (!isObject(data) || !Array.isArray(data.teams)) return defaults
-  return { ...defaults, ...(data as Partial<SetupConfig>) }
+  const saved = data as Partial<SetupConfig>
+  // Setups saved before custom cards existed: switch on the new category and option.
+  if (saved.preferCustom === undefined && Array.isArray(saved.categories)) {
+    saved.categories = ['nasa', ...saved.categories.filter((c) => c !== 'nasa')]
+  }
+  return { ...defaults, ...saved }
 }
 
 export function saveSetup(config: SetupConfig): void {
@@ -61,4 +68,13 @@ export function loadPrefs(): Prefs {
 
 export function savePrefs(prefs: Prefs): void {
   write(PREFS_KEY, prefs)
+}
+
+export function loadCardEdits(): CardEdits {
+  const data = read(CARDS_KEY)
+  return data === null ? emptyEdits() : sanitizeEdits(data)
+}
+
+export function saveCardEdits(edits: CardEdits): void {
+  write(CARDS_KEY, edits)
 }

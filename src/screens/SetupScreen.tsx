@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
-import { BUILT_IN_CARDS } from '../data/cards'
-import { CATEGORIES, DIFFICULTIES } from '../data/categories'
+import { Field, Segmented } from '../components/Form'
+import { ALL_CATEGORIES, DIFFICULTIES } from '../data/categories'
 import { filterCards } from '../game/deck'
 import { ROUNDS } from '../game/rounds'
+import type { Card } from '../game/types'
 import type { Prefs } from '../lib/storage'
 import { CARDS_NOM, plural, teamStyle } from '../lib/ui'
 import {
@@ -21,9 +21,14 @@ import {
 interface Props {
   config: SetupConfig
   onChange: (config: SetupConfig) => void
+  /** Cards games are dealt from (built-in deck with the players' edits). */
+  pool: Card[]
+  /** Number of cards the players created themselves. */
+  customCount: number
   prefs: Prefs
   onPrefsChange: (prefs: Prefs) => void
   onBack: () => void
+  onEditCards: () => void
   onNext: () => void
 }
 
@@ -31,18 +36,30 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
 }
 
-export function SetupScreen({ config, onChange, prefs, onPrefsChange, onBack, onNext }: Props) {
+export function SetupScreen({
+  config,
+  onChange,
+  pool,
+  customCount,
+  prefs,
+  onPrefsChange,
+  onBack,
+  onEditCards,
+  onNext,
+}: Props) {
   const set = (patch: Partial<SetupConfig>) => onChange({ ...config, ...patch })
   const setTeam = (index: number, team: TeamDraft) =>
     set({ teams: config.teams.map((t, i) => (i === index ? team : t)) })
 
-  const available = filterCards(BUILT_IN_CARDS, {
+  const available = filterCards(pool, {
     categories: config.categories,
     difficulties: config.difficulties,
   }).length
   const ownCount = config.teams.reduce((n, t) => n + t.players.length, 0) * config.ownCardsPerPlayer
   const noCards = available === 0 && config.ownCardsPerPlayer === 0
   const short = !noCards && available + ownCount < config.cardCount
+  // The friends' category only appears once someone has made cards for it.
+  const categories = ALL_CATEGORIES.filter((c) => c.id !== 'nasa' || pool.some((card) => card.category === 'nasa'))
 
   return (
     <main className="screen setup">
@@ -84,7 +101,7 @@ export function SetupScreen({ config, onChange, prefs, onPrefsChange, onBack, on
         </Field>
         <Field label="Kategorije">
           <div className="chips">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <button
                 key={c.id}
                 className="chip"
@@ -110,6 +127,24 @@ export function SetupScreen({ config, onChange, prefs, onPrefsChange, onBack, on
             ))}
           </div>
         </Field>
+        {customCount > 0 && (
+          <Field label="Moje kartice">
+            <div className="chips">
+              <button
+                className="chip"
+                aria-pressed={config.preferCustom}
+                onClick={() => set({ preferCustom: !config.preferCustom })}
+              >
+                ⭐ Moje kartice imajo prednost
+              </button>
+            </div>
+            <p className="muted small">
+              {config.preferCustom
+                ? `Kartice, ki ste jih ustvarili (${customCount}), pridejo v igro pred ostalimi, če ustrezajo izbiri.`
+                : 'Vaše kartice se mešajo med ostale in pridejo v igro le po naključju.'}
+            </p>
+          </Field>
+        )}
         <p className={`note ${short || noCards ? 'note-warn' : ''}`}>
           {noCards
             ? 'Izberi vsaj eno kategorijo in težavnost.'
@@ -117,6 +152,9 @@ export function SetupScreen({ config, onChange, prefs, onPrefsChange, onBack, on
               ? `Izbiri ustreza le ${available} ${plural(available, CARDS_NOM)}, zato bo igra krajša.`
               : `Izbiri ustreza ${available} ${plural(available, CARDS_NOM)}.`}
         </p>
+        <button className="btn btn-secondary" onClick={onEditCards}>
+          🗂️ Uredi in dodaj kartice
+        </button>
       </section>
 
       <section className="panel">
@@ -243,35 +281,6 @@ function TeamEditor({
           </button>
         )}
       </div>
-    </div>
-  )
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="field">
-      <div className="field-label">{label}</div>
-      {children}
-    </div>
-  )
-}
-
-function Segmented<T extends number>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[]
-  value: T
-  onChange: (value: T) => void
-}) {
-  return (
-    <div className="segmented" role="radiogroup">
-      {options.map((o) => (
-        <button key={o.value} role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
     </div>
   )
 }

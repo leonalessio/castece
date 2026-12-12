@@ -75,7 +75,8 @@ original game: its name, look and cards are its own.
 | M3 | Slovenian deck | 523 cards in 9 categories with difficulty; filters in setup | ✅ Done |
 | M4 | Own cards | Private per-player card entry, mixed into the deck | ✅ Done |
 | M5 | Polish | Save and resume, wake lock, sounds, vibration, PWA install, offline | ✅ Done |
-| M6 | Publish | GitHub Pages deployment | ⏳ Workflow ready; needs the repo public and Pages turned on |
+| M6 | Publish | GitHub Pages deployment | ✅ Done: leonalessio.github.io/castece |
+| M7 | Card editor | Create, edit, hide and restore cards; "Naša druščina" category; custom cards dealt first; export/import to share between phones | ✅ Done |
 
 ## Later ideas (not in the first version)
 

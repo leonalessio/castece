@@ -42,20 +42,28 @@ export function ownCardsFrom(texts: readonly string[]): Card[] {
 }
 
 /**
- * Picks the cards for one game: all of the players' own cards, then built-in cards
- * matching the filter until `size` is reached. A built-in card with the same text
- * as an own card is left out.
+ * Picks the cards for one game: all of the players' own cards, then cards from the pool
+ * matching the filter until `size` is reached. Cards in `preferred` are picked before the
+ * others. A pool card with the same text as an own card is left out.
  */
 export function buildDeck(
-  builtIn: readonly Card[],
+  pool: readonly Card[],
   own: readonly Card[],
   filter: DeckFilter,
   size: number,
   seed: number,
+  preferred: ReadonlySet<string> = new Set(),
 ): [Card[], number] {
   const ownKeys = new Set(own.map((c) => normalizeText(c.text)))
-  const candidates = filterCards(builtIn, filter).filter((c) => !ownKeys.has(normalizeText(c.text)))
-  const [shuffled, nextSeed] = shuffle(candidates, seed)
+  const candidates = filterCards(pool, filter).filter((c) => !ownKeys.has(normalizeText(c.text)))
+  const [first, seedAfterFirst] = shuffle(
+    candidates.filter((c) => preferred.has(c.id)),
+    seed,
+  )
+  const [rest, nextSeed] = shuffle(
+    candidates.filter((c) => !preferred.has(c.id)),
+    seedAfterFirst,
+  )
   const needed = Math.max(0, size - own.length)
-  return [[...own, ...shuffled.slice(0, needed)], nextSeed]
+  return [[...own, ...[...first, ...rest].slice(0, needed)], nextSeed]
 }

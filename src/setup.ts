@@ -1,9 +1,8 @@
-import { BUILT_IN_CARDS } from './data/cards'
-import { CATEGORIES } from './data/categories'
+import { ALL_CATEGORIES } from './data/categories'
 import { buildDeck, ownCardsFrom } from './game/deck'
 import { createGame } from './game/engine'
 import { randomSeed } from './game/rng'
-import type { CategoryId, Difficulty, GameState } from './game/types'
+import type { Card, CategoryId, Difficulty, GameState } from './game/types'
 
 export interface TeamDraft {
   name: string
@@ -19,6 +18,8 @@ export interface SetupConfig {
   turnSeconds: number
   skipAllowed: [boolean, boolean, boolean]
   ownCardsPerPlayer: number
+  /** Deal the players' custom cards before built-in ones. */
+  preferCustom: boolean
 }
 
 export const TEAM_PRESETS: { name: string; color: string }[] = [
@@ -41,11 +42,12 @@ export function defaultSetup(): SetupConfig {
   return {
     teams: TEAM_PRESETS.slice(0, 2).map((p) => ({ ...p, players: ['', ''] })),
     cardCount: 40,
-    categories: CATEGORIES.map((c) => c.id),
+    categories: ALL_CATEGORIES.map((c) => c.id),
     difficulties: [1, 2],
     turnSeconds: 30,
     skipAllowed: [false, true, true],
     ownCardsPerPlayer: 0,
+    preferCustom: true,
   }
 }
 
@@ -64,14 +66,19 @@ export function finalTeams(config: SetupConfig): TeamDraft[] {
   }))
 }
 
-export function startGame(config: SetupConfig, ownTexts: string[]): GameState {
+/**
+ * Deals a new game. `pool` is the deck with the players' edits applied;
+ * `customIds` are the cards they created, dealt first when `preferCustom` is on.
+ */
+export function startGame(config: SetupConfig, ownTexts: string[], pool: Card[], customIds: ReadonlySet<string>): GameState {
   const own = ownCardsFrom(ownTexts)
   const [cards, seed] = buildDeck(
-    BUILT_IN_CARDS,
+    pool,
     own,
     { categories: config.categories, difficulties: config.difficulties },
     config.cardCount,
     randomSeed(),
+    config.preferCustom ? customIds : new Set(),
   )
   return createGame(finalTeams(config), cards, { turnSeconds: config.turnSeconds, skipAllowed: config.skipAllowed }, seed)
 }

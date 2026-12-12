@@ -5,7 +5,10 @@ import type { Card, CategoryId, Difficulty } from '../game/types'
  * The built-in deck. One card per line: difficulty (1 lahka, 2 srednja, 3 težka),
  * a space, then the text on the card. Edit freely; duplicates are caught by the tests.
  */
-const DECK: Record<CategoryId, string> = {
+/** The built-in deck has no cards for `nasa`: that category is for the players' own cards. */
+type DeckCategory = Exclude<CategoryId, 'nasa'>
+
+const DECK: Record<DeckCategory, string> = {
   osebnosti: `
 1 France Prešeren
 1 Ivan Cankar
@@ -549,9 +552,9 @@ const DECK: Record<CategoryId, string> = {
 `,
 }
 
-function parseDeck(deck: Record<CategoryId, string>): Card[] {
+function parseDeck(deck: Record<DeckCategory, string>): Card[] {
   const cards: Card[] = []
-  for (const [category, block] of Object.entries(deck) as [CategoryId, string][]) {
+  for (const [category, block] of Object.entries(deck) as [DeckCategory, string][]) {
     for (const line of block.split('\n')) {
       const match = /^([123]) (.+)$/.exec(line.trim())
       if (!match) continue

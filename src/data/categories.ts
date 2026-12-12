@@ -6,6 +6,7 @@ export interface CategoryInfo {
   emoji: string
 }
 
+/** Categories of the built-in deck. */
 export const CATEGORIES: CategoryInfo[] = [
   { id: 'osebnosti', label: 'Osebnosti in zgodovina', emoji: '🎩' },
   { id: 'sport', label: 'Šport', emoji: '⛷️' },
@@ -18,15 +19,21 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'svet', label: 'Svet', emoji: '🌍' },
 ]
 
+/** Extra category for cards the players create about their own circle of friends. */
+export const CIRCLE_CATEGORY: CategoryInfo = { id: 'nasa', label: 'Naša druščina', emoji: '🍻' }
+
+/** Every category a card can have. */
+export const ALL_CATEGORIES: CategoryInfo[] = [CIRCLE_CATEGORY, ...CATEGORIES]
+
 export const OWN_CATEGORY = { label: 'Lastna kartica', emoji: '✍️' }
 
-export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
-  { id: 1, label: 'Lahke' },
-  { id: 2, label: 'Srednje' },
-  { id: 3, label: 'Težke' },
+export const DIFFICULTIES: { id: Difficulty; label: string; single: string }[] = [
+  { id: 1, label: 'Lahke', single: 'Lahka' },
+  { id: 2, label: 'Srednje', single: 'Srednja' },
+  { id: 3, label: 'Težke', single: 'Težka' },
 ]
 
 export function categoryInfo(id: CategoryId | 'lastne'): { label: string; emoji: string } {
   if (id === 'lastne') return OWN_CATEGORY
-  return CATEGORIES.find((c) => c.id === id) ?? OWN_CATEGORY
+  return ALL_CATEGORIES.find((c) => c.id === id) ?? OWN_CATEGORY
 }

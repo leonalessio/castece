@@ -17,7 +17,11 @@ Vsaka uganjena kartica je točka; zmaga ekipa z največ točkami po treh krogih.
 - Built-in deck of 500+ cards in 9 categories (famous Slovenians, sport, music, TV and film,
   places, food and drink, books and folk tales, Slovenian customs and brands, world-famous) and
   3 difficulty levels. Edit it in [`src/data/cards.ts`](src/data/cards.ts).
-- Players can secretly add their own cards before the game.
+- **Card editor** (Kartice on the home screen): create your own cards, edit or hide any built-in
+  card and restore it later. Your cards can go in a "Naša druščina" category for in-jokes about
+  your friends, and are dealt before built-in cards if you want. Changes are saved on the phone;
+  export them to a file to move them to another phone or share them, and import files from others.
+- Players can also secretly add one-off cards just before a game.
 - Adjustable card count, turn length (30–90 s) and skipping per round.
 - Turn review: take back a card if a rule was broken.
 - The team that guesses the last card of a round keeps its leftover time for the next round.
@@ -44,9 +48,9 @@ network address on a phone on the same Wi-Fi.
 
 | Path | Contents |
 |---|---|
-| `src/game/` | Game rules as pure functions (`engine.ts`), deck building, seeded shuffling, tests |
+| `src/game/` | Game rules as pure functions (`engine.ts`), deck building, card edits and import/export (`cardEdits.ts`), seeded shuffling, tests |
 | `src/data/` | The card deck and categories |
-| `src/screens/` | Screens: home, rules, setup, own cards, game |
+| `src/screens/` | Screens: home, rules, card editor, setup, own cards, game |
 | `src/lib/`, `src/hooks/` | Saving, sound and vibration, wake lock, timer |
 
 ## Publishing on GitHub Pages

@@ -8,6 +8,8 @@ export type CategoryId =
   | 'liki'
   | 'poslovensko'
   | 'svet'
+  /** For cards about people and in-jokes from the players' own circle. Empty in the built-in deck. */
+  | 'nasa'
 
 /** 1 = lahka, 2 = srednja, 3 = težka */
 export type Difficulty = 1 | 2 | 3

@@ -1,13 +1,15 @@
-import { BUILT_IN_CARDS } from '../data/cards'
+import { CARDS_NOM, plural } from '../lib/ui'
 
 interface Props {
   canContinue: boolean
+  cardCount: number
   onContinue: () => void
   onNew: () => void
+  onCards: () => void
   onRules: () => void
 }
 
-export function HomeScreen({ canContinue, onContinue, onNew, onRules }: Props) {
+export function HomeScreen({ canContinue, cardCount, onContinue, onNew, onCards, onRules }: Props) {
   return (
     <main className="screen home">
       <div className="home-hero">
@@ -27,13 +29,18 @@ export function HomeScreen({ canContinue, onContinue, onNew, onRules }: Props) {
         <button className={`btn btn-lg ${canContinue ? 'btn-secondary' : 'btn-primary'}`} onClick={onNew}>
           Nova igra
         </button>
-        <button className="btn btn-ghost" onClick={onRules}>
-          Pravila igre
-        </button>
+        <div className="home-links">
+          <button className="btn btn-ghost" onClick={onCards}>
+            🗂️ Kartice
+          </button>
+          <button className="btn btn-ghost" onClick={onRules}>
+            📜 Pravila
+          </button>
+        </div>
       </div>
 
       <p className="home-foot">
-        En telefon, 2–4 ekipe, {BUILT_IN_CARDS.length} slovenskih kartic. Deluje tudi brez povezave.
+        En telefon, 2–4 ekipe, {cardCount} {plural(cardCount, CARDS_NOM)}. Deluje tudi brez povezave.
       </p>
     </main>
   )
